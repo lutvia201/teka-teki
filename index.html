@@ -1,0 +1,327 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Teka-Teki Pintar Bahasa Indonesia</title>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:Arial,sans-serif;
+  background:linear-gradient(135deg,#dceeff,#f4f7ff);
+  color:#183153;min-height:100vh;
+  display:flex;justify-content:center;align-items:center;
+  padding:20px;
+}
+.container{
+  width:100%;max-width:650px;background:white;
+  border-radius:22px;padding:28px;
+  box-shadow:0 10px 35px #17365d22;
+}
+header{text-align:center}
+.logo{font-size:55px}
+h1{color:#1855a0;margin:10px 0}
+.subtitle{color:#718096}
+button{
+  border:0;border-radius:12px;padding:14px 20px;
+  font-size:15px;font-weight:bold;cursor:pointer;
+  background:#2368bb;color:white;
+  transition:.2s;width:100%;margin-top:12px;
+}
+button:hover{background:#154b91;transform:translateY(-1px)}
+.secondary{background:#e9f2ff;color:#1855a0}
+.secondary:hover{background:#d5e7ff}
+.hidden{display:none}
+.info{
+ display:flex;justify-content:space-between;
+ background:#edf5ff;padding:13px;border-radius:12px;
+ margin:15px 0;font-weight:bold;
+}
+.progress{height:9px;background:#e6edf5;border-radius:20px;overflow:hidden}
+.bar{height:100%;width:0;background:#2876cf;transition:.3s}
+.question{font-size:21px;font-weight:bold;margin:25px 0}
+.option{
+ display:block;width:100%;text-align:left;
+ background:#f2f6fb;color:#183153;
+ border:2px solid transparent;margin:10px 0;
+}
+.option:hover{background:#e3efff}
+.option.correct{background:#dcfce7;border:2px solid #16a34a;color:#166534}
+.option.wrong{background:#fee2e2;border:2px solid #dc2626;color:#991b1b}
+.option:disabled{cursor:default;transform:none}
+.feedback{
+ padding:14px;background:#edf5ff;border-radius:12px;
+ margin-top:15px;line-height:1.5;
+}
+.result{text-align:center;padding:15px}
+.score{font-size:65px;color:#2368bb;font-weight:bold}
+footer{text-align:center;color:#94a3b8;font-size:12px;margin-top:25px}
+</style>
+</head>
+<body>
+<div class="container">
+
+<section id="home">
+<header>
+<div class="logo">📚💡</div>
+<h1>TEKA-TEKI PINTAR</h1>
+<h3>BAHASA INDONESIA KELAS 9 SMP</h3>
+<p class="subtitle">Belajar, bermain, dan uji pengetahuanmu!</p>
+</header>
+<div class="feedback">
+<b>🎯 Tantanganmu:</b>
+<p>Jawablah 20 pertanyaan Bahasa Indonesia dan raih nilai tertinggi!</p>
+</div>
+<button onclick="startGame()">🚀 MULAI PERMAINAN</button>
+<button class="secondary" onclick="showGuide()">📖 PETUNJUK PERMAINAN</button>
+</section>
+
+<section id="guide" class="hidden">
+<h2>📖 Petunjuk Permainan</h2>
+<p>1. Terdapat 20 soal pilihan ganda.</p>
+<p>2. Setiap soal memiliki 4 pilihan jawaban.</p>
+<p>3. Waktu menjawab adalah 20 detik per soal.</p>
+<p>4. Jawaban benar mendapatkan 5 poin.</p>
+<p>5. Bacalah pembahasan setelah menjawab.</p>
+<button onclick="showHome()">KEMBALI</button>
+</section>
+
+<section id="game" class="hidden">
+<div class="info">
+<span id="number">Soal 1/20</span>
+<span id="timer">⏱ 20 detik</span>
+<span id="score">Skor: 0</span>
+</div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+<div class="question" id="question"></div>
+<div id="options"></div>
+<div id="feedback" class="feedback hidden"></div>
+<button id="next" class="hidden" onclick="nextQuestion()">SOAL BERIKUTNYA ➜</button>
+</section>
+
+<section id="result" class="hidden result">
+<div class="logo">🏆</div>
+<h1>PERMAINAN SELESAI!</h1>
+<p>Nilai akhir kamu:</p>
+<div class="score" id="finalScore">0</div>
+<h2 id="message"></h2>
+<p id="details"></p>
+<button onclick="startGame()">🔄 MAIN LAGI</button>
+<button class="secondary" onclick="showHome()">🏠 MENU UTAMA</button>
+</section>
+
+<footer>© 2026 Teka-Teki Pintar | Media Belajar SMP Kelas IX</footer>
+</div>
+
+<script>
+const questions = [
+{
+q:"Apa tujuan utama teks pidato persuasif?",
+o:["Menghibur pembaca","Mengajak atau memengaruhi pendengar","Menceritakan pengalaman","Menggambarkan tempat"],
+a:1,e:"Pidato persuasif bertujuan mengajak atau memengaruhi pendengar."
+},
+{
+q:"Apa yang dimaksud dengan cerpen?",
+o:["Cerita fiksi yang singkat","Laporan penelitian","Petunjuk penggunaan","Berita olahraga"],
+a:0,e:"Cerpen adalah cerita fiksi yang relatif singkat."
+},
+{
+q:"Struktur teks laporan percobaan yang tepat adalah...",
+o:["Orientasi, konflik, resolusi","Tesis, argumen, penegasan","Tujuan, alat dan bahan, prosedur, hasil, simpulan","Pembukaan dan penutup"],
+a:2,e:"Struktur laporan percobaan memuat tujuan, alat dan bahan, prosedur, hasil, serta simpulan."
+},
+{
+q:"Majas yang menggambarkan benda mati seolah hidup disebut...",
+o:["Hiperbola","Personifikasi","Metafora","Ironi"],
+a:1,e:"Personifikasi memberikan sifat manusia kepada benda mati."
+},
+{
+q:"Gagasan utama dalam sebuah paragraf disebut...",
+o:["Kalimat penjelas","Kata penghubung","Ide pokok","Kata baku"],
+a:2,e:"Ide pokok adalah inti pembahasan dalam paragraf."
+},
+{
+q:"Unsur cerpen yang menunjukkan tempat, waktu, dan suasana disebut...",
+o:["Tema","Alur","Latar","Amanat"],
+a:2,e:"Latar menunjukkan tempat, waktu, dan suasana dalam cerita."
+},
+{
+q:"Manakah kalimat yang menggunakan bahasa baku?",
+o:["Aku nggak tahu","Dia sedang membuat laporan","Kita udah selesai","Mereka lagi belajar"],
+a:1,e:"Kalimat tersebut menggunakan kosakata baku."
+},
+{
+q:"Apa tujuan teks tanggapan?",
+o:["Memberikan penilaian atau komentar","Menceritakan dongeng","Menjelaskan resep","Membuat pantun"],
+a:0,e:"Teks tanggapan berisi penilaian, kritik, atau pujian disertai alasan."
+},
+{
+q:"Puisi yang tidak terikat aturan jumlah baris dan rima disebut...",
+o:["Pantun","Gurindam","Syair","Puisi bebas"],
+a:3,e:"Puisi bebas tidak terikat aturan bait, baris, maupun rima tertentu."
+},
+{
+q:"Kata penghubung yang menyatakan sebab adalah...",
+o:["Tetapi","Karena","Kemudian","Atau"],
+a:1,e:"Kata karena digunakan untuk menyatakan hubungan sebab."
+},
+{
+q:"Pesan yang ingin disampaikan penulis dalam cerita disebut...",
+o:["Tema","Amanat","Latar","Tokoh"],
+a:1,e:"Amanat adalah pesan atau pelajaran yang dapat diambil dari cerita."
+},
+{
+q:"Kalimat utama biasanya berisi...",
+o:["Ide pokok paragraf","Contoh tambahan","Keterangan tempat","Kata penghubung"],
+a:0,e:"Kalimat utama memuat gagasan utama sebuah paragraf."
+},
+{
+q:"Apa yang dimaksud dengan teks diskusi?",
+o:["Teks yang membahas suatu masalah dari berbagai sudut pandang","Teks yang berisi dongeng","Teks petunjuk memasak","Teks yang berisi puisi"],
+a:0,e:"Teks diskusi menyajikan pendapat yang mendukung dan menentang suatu isu."
+},
+{
+q:"Kata yang memiliki arti berlawanan disebut...",
+o:["Sinonim","Antonim","Homograf","Hiponim"],
+a:1,e:"Antonim adalah kata yang memiliki makna berlawanan."
+},
+{
+q:"Persamaan makna dari kata 'indah' adalah...",
+o:["Buruk","Elok","Jelek","Kotor"],
+a:1,e:"Elok merupakan sinonim dari indah."
+},
+{
+q:"Bagian awal teks pidato disebut...",
+o:["Penutup","Isi","Pembukaan","Simpulan"],
+a:2,e:"Pembukaan merupakan bagian awal pidato yang biasanya berisi salam dan sapaan."
+},
+{
+q:"Kalimat yang efektif adalah...",
+o:["Para siswa-siswa sedang belajar","Demi untuk masa depan","Siswa kelas sembilan sedang belajar","Dia naik ke atas"],
+a:2,e:"Kalimat tersebut jelas, hemat kata, dan sesuai kaidah bahasa."
+},
+{
+q:"Tokoh yang memiliki peran utama dalam cerita disebut...",
+o:["Tokoh tambahan","Tokoh utama","Tokoh figuran","Narator"],
+a:1,e:"Tokoh utama adalah tokoh yang paling banyak diceritakan."
+},
+{
+q:"Apa yang dimaksud dengan teks prosedur?",
+o:["Teks yang berisi langkah-langkah melakukan sesuatu","Teks yang menceritakan pengalaman","Teks berita","Teks puisi"],
+a:0,e:"Teks prosedur menjelaskan tahapan untuk melakukan atau membuat sesuatu."
+},
+{
+q:"Kalimat yang berisi ajakan biasanya menggunakan kata...",
+o:["Jangan","Mungkin","Marilah","Tetapi"],
+a:2,e:"Kata marilah digunakan untuk mengajak seseorang melakukan sesuatu."
+}
+];
+
+let index=0, points=0, correct=0, wrong=0;
+let time=20, clock=null, answered=false;
+
+function hideAll(){
+ ["home","guide","game","result"].forEach(id=>
+ document.getElementById(id).classList.add("hidden"));
+}
+function showHome(){clearInterval(clock);hideAll();document.getElementById("home").classList.remove("hidden")}
+function showGuide(){hideAll();document.getElementById("guide").classList.remove("hidden")}
+
+function startGame(){
+ clearInterval(clock);
+ index=0;points=0;correct=0;wrong=0;
+ hideAll();
+ document.getElementById("game").classList.remove("hidden");
+ showQuestion();
+}
+
+function showQuestion(){
+ answered=false;
+ time=20;
+ const q=questions[index];
+ document.getElementById("number").textContent=`Soal ${index+1}/20`;
+ document.getElementById("score").textContent=`Skor: ${points}`;
+ document.getElementById("timer").textContent="⏱ 20 detik";
+ document.getElementById("bar").style.width=((index+1)/20*100)+"%";
+ document.getElementById("question").textContent=q.q;
+ document.getElementById("feedback").classList.add("hidden");
+ document.getElementById("next").classList.add("hidden");
+
+ const area=document.getElementById("options");
+ area.innerHTML="";
+ q.o.forEach((option,i)=>{
+  const btn=document.createElement("button");
+  btn.className="option";
+  btn.textContent=String.fromCharCode(65+i)+". "+option;
+  btn.onclick=()=>chooseAnswer(i);
+  area.appendChild(btn);
+ });
+ startTimer();
+}
+
+function startTimer(){
+ clearInterval(clock);
+ clock=setInterval(()=>{
+  time--;
+  document.getElementById("timer").textContent="⏱ "+time+" detik";
+  if(time<=0){
+   clearInterval(clock);
+   if(!answered)chooseAnswer(-1);
+  }
+ },1000);
+}
+
+function chooseAnswer(choice){
+ if(answered)return;
+ answered=true;
+ clearInterval(clock);
+ const q=questions[index];
+ const buttons=document.querySelectorAll(".option");
+ buttons.forEach((btn,i)=>{
+  btn.disabled=true;
+  if(i===q.a)btn.classList.add("correct");
+  if(i===choice && choice!==q.a)btn.classList.add("wrong");
+ });
+
+ const feedback=document.getElementById("feedback");
+ feedback.classList.remove("hidden");
+
+ if(choice===q.a){
+  points+=5;correct++;
+  feedback.innerHTML="✅ <b>Jawaban benar!</b><br>"+q.e;
+ }else{
+  wrong++;
+  feedback.innerHTML="❌ <b>"+(choice===-1?"Waktu habis!":"Jawaban belum tepat.")+"</b><br>Jawaban yang benar: "+q.o[q.a]+".<br>"+q.e;
+ }
+
+ document.getElementById("score").textContent="Skor: "+points;
+ document.getElementById("next").classList.remove("hidden");
+ document.getElementById("next").textContent=index===19?"LIHAT HASIL 🏆":"SOAL BERIKUTNYA ➜";
+}
+
+function nextQuestion(){
+ if(index<19){
+  index++;
+  showQuestion();
+ }else{
+  finishGame();
+ }
+}
+
+function finishGame(){
+ clearInterval(clock);
+ hideAll();
+ document.getElementById("result").classList.remove("hidden");
+ document.getElementById("finalScore").textContent=points;
+ document.getElementById("details").textContent=
+ `Jawaban benar: ${correct} | Jawaban salah: ${wrong}`;
+ let msg=points>=90?"Luar biasa! Kamu sangat pintar! 🌟":
+ points>=75?"Hebat! Terus pertahankan! 🎉":
+ points>=60?"Bagus! Terus belajar! 👍":
+ "Jangan menyerah! Ayo belajar lagi! 💪";
+ document.getElementById("message").textContent=msg;
+}
+</script>
+</body>
+</html>
